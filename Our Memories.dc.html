@@ -279,7 +279,12 @@ class Component extends DCLogic {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       this.moved += Math.abs(dx) + Math.abs(dy);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      this.setState(s => this.clampCam({ zoom: s.zoom, cx: s.cx + dx, cy: s.cy + dy }));
+      // Pan 1:1 in VISIBLE space (feels exact), inverted back to raw state.
+      this.setState(s => {
+        const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+        const ex = this.camMap(s.cx, vw / 2) + dx, ey = this.camMap(s.cy, vh / 2) + dy;
+        return { cx: this.camInv(ex, vw / 2), cy: this.camInv(ey, vh / 2) };
+      });
     }
   };
   onUp = (e) => { this.pointers.delete(e.pointerId); };
@@ -289,19 +294,24 @@ class Component extends DCLogic {
     const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
     return 0.54 * (0.45 * vw + 0.55 * vh);
   }
-  // Photos radiate from (cx,cy): new small photos always appear NEAR the camera
-  // centre. If pan / off-centre zoom drags cx,cy far from the viewport, every
-  // photo ends up off-screen and the page looks permanently blank (verified:
-  // 12 drags → 0 photos visible). Soft-clamp the camera within 2×UNIT of the
-  // viewport centre — generous roaming, but the field can never be lost.
-  // Zooming about the exact centre never moves cx,cy, so the seamless
-  // +1-octave loop is untouched.
-  clampCam(st) {
-    const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
-    const R = 2.0 * this.unit();
-    st.cx = Math.max(vw / 2 - R, Math.min(vw / 2 + R, st.cx));
-    st.cy = Math.max(vh / 2 - R, Math.min(vh / 2 + R, st.cy));
-    return st;
+  // Photos radiate from (cx,cy), so a runaway camera = permanently blank page.
+  // A HARD clamp fixed that but FOUGHT the zoom anchor: the moment the camera
+  // hit the bound, the photo under the finger slid away ("lari-lari"). New
+  // approach: state cx,cy stay RAW (zoom-about-point math stays exact), and
+  // rendering maps the offset through tanh — identity near the centre (zoom
+  // stays glued under the finger), smooth saturation at the edges (the field
+  // asymptotically never leaves the screen). No fighting, no void.
+  camS() { return 3.0 * this.unit(); }
+  camMap(v, c) { const S = this.camS(); return c + S * Math.tanh((v - c) / S); }
+  // Inverse of camMap, with the argument clamped just inside ±1 so the raw
+  // camera stays bounded (atanh diverges at ±1). All interaction math works in
+  // VISIBLE space and converts back through this — so the photo under the
+  // finger stays exactly anchored while inside the band, and only eases off
+  // at the saturation edge (which is what keeps the field on screen).
+  camInv(vis, c) {
+    const S = this.camS();
+    const t = Math.max(-0.985, Math.min(0.985, (vis - c) / S));
+    return c + S * Math.atanh(t);
   }
   // Zoom the self-similar field by dz octaves about (px,py), plus an optional
   // pan. Between item wraps the WHOLE visible field scales by G = RANGE^dz
@@ -310,12 +320,14 @@ class Component extends DCLogic {
   zoomBy(px, py, dz, panx, pany) {
     if (!dz && !panx && !pany) return;
     this.setState(s => {
+      const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
       const G = Math.pow(this.RANGE, dz);
-      return this.clampCam({
-        zoom: s.zoom + dz,
-        cx: px - (px - s.cx) * G + (panx || 0),
-        cy: py - (py - s.cy) * G + (pany || 0),
-      });
+      // Anchor in VISIBLE space: keep the on-screen point (px,py) fixed for the
+      // rendered (mapped) camera, then invert back to raw state.
+      const ecx = this.camMap(s.cx, vw / 2), ecy = this.camMap(s.cy, vh / 2);
+      const tx = px - (px - ecx) * G + (panx || 0);
+      const ty = py - (py - ecy) * G + (pany || 0);
+      return { zoom: s.zoom + dz, cx: this.camInv(tx, vw / 2), cy: this.camInv(ty, vh / 2) };
     });
   }
   onTap = (e) => {
@@ -355,13 +367,16 @@ class Component extends DCLogic {
     const RANGE = this.RANGE;
     const frac = (v) => v - Math.floor(v);
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // Effective (rubber-banded) camera — see camMap: raw state keeps the zoom
+    // anchor exact; the render can never wander far enough to empty the screen.
+    const ecx = this.camMap(s.cx, vw / 2), ecy = this.camMap(s.cy, vh / 2);
     const items = this.getItems().map(it => {
       const u = frac(it.L + s.zoom);        // 0 = far/tiny (new), →1 = near/huge (leaving)
       const mul = Math.pow(RANGE, u);
       // Flat plane scaled about the zoom centre (a true dolly): near photos sit
       // further out & larger, far ones small near centre — parallax depth.
-      const x = s.cx + it.bx * UNIT * mul;
-      const y = s.cy + it.by * UNIT * mul;
+      const x = ecx + it.bx * UNIT * mul;
+      const y = ecy + it.by * UNIT * mul;
       const m = mul * SZ;                   // render scale = depth × screen-size boost
       const rw = it.w * m, rh = it.h * m;
       // Sparse envelope: crisp only through a mid band, transparent at the
