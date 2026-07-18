@@ -232,7 +232,7 @@ class Component extends DCLogic {
       else if (roll > 0.52) { w = 40 + r() * 16; h = w * (0.66 + r() * 0.16); } // medium
       else if (roll > 0.24) { w = 30 + r() * 12; h = w * (1.22 + r() * 0.28); } // portrait
       else                  { w = 26 + r() * 10; h = w * (0.86 + r() * 0.4);  } // small
-      items.push({ id: i, img: 'photos/' + imgs[i], L, bx, by, w: Math.round(w * 1.2), h: Math.round(h * 1.2) }); // photos 20% larger
+      items.push({ id: i, img: 'photos/' + imgs[i], L, bx, by, w: Math.round(w * 0.9), h: Math.round(h * 0.9) }); // smaller = more breathing room, less overlap
     }
     // Shuffle which photo lands in which cell so filename order doesn't stripe.
     const sr = this.rng(31);
@@ -312,7 +312,7 @@ class Component extends DCLogic {
     const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
     // Spread widens on narrow/portrait phones (blend leans on the taller axis)
     // so the gallery stays airy there, not cramped.
-    const UNIT = 0.44 * (0.45 * vw + 0.55 * vh);   // base-position spread (jittered grid keeps it even → no clumping)
+    const UNIT = 0.54 * (0.45 * vw + 0.55 * vh);   // base-position spread — wider = more space between photos
     const RANGE = this.RANGE;
     const frac = (v) => v - Math.floor(v);
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -327,7 +327,7 @@ class Component extends DCLogic {
       // Sparse envelope: crisp only through a mid band, transparent at the
       // u=0 / u=1 wrap seam — photos dissolve in from depth and out as they pass,
       // leaving lots of white between the few in focus (the reference look).
-      const env = smooth(0.03, 0.20, u) * (1 - smooth(0.70, 0.94, u));
+      const env = smooth(0.03, 0.20, u) * (1 - smooth(0.66, 0.90, u));   // fade big photos out sooner → fewer overlaps
       // Depth tint: far photos ghost-faint, near photos full — front/back separation
       // plus whitespace between the few in focus (the reference look).
       const op = (env * (0.16 + 0.84 * smooth(0.08, 0.52, u))).toFixed(3);
