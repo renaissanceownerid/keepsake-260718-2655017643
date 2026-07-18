@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;overflow:hidden;background:#ececea;height:100%;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+a{color:#1a1a1a}a:hover{color:#c2452d}
+@keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.06)}}
+@keyframes floatUp{0%{transform:translateY(20px) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-92vh) scale(1.2);opacity:0}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
+</style>
+</helmet>
+<div style="position:fixed;inset:0;background:#ececea;font-family:'IBM Plex Mono',monospace;color:#1a1a1a">
+  <audio id="bgm" src="song.mp3" loop preload="auto" playsinline></audio>
+  <button onClick="{{toggleMusic}}" title="musik" style="position:fixed;top:16px;left:16px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.1)">
+    <span style="position:relative;line-height:1">&#9834;<sc-if value="{{musicOff}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:50%;top:50%;width:26px;height:1.5px;background:#c2452d;transform:translate(-50%,-50%) rotate(-45deg)"></span></sc-if></span>
+  </button>
+  <div style="position:absolute;inset:0;touch-action:none;overflow:hidden" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" onWheel="{{onWheel}}">
+    <div style="position:absolute;left:0;top:0">
+      <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
+        <div data-id="{{it.id}}" onClick="{{onTap}}" style="position:absolute;left:0;top:0;width:{{it.w}}px;height:{{it.h}}px;transform:{{it.tf}};transform-origin:0 0;opacity:{{it.op}};z-index:{{it.z}};cursor:pointer">
+          <img src="{{it.img}}" alt="" loading="lazy" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#d8d7d1;box-shadow:0 3px 9px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16)">
+        </div>
+      </sc-for>
+    </div>
+    <div style="position:fixed;top:0;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:20px 22px;pointer-events:none;text-align:center">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:31px;font-weight:600;letter-spacing:.04em;font-style:italic">Our Memories</div>
+      <div style="font-size:14px;line-height:1.6">{{dateStr}} &middot; {{timeStr}}</div>
+    </div>
+    <button onClick="{{openAsk}}" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.14em;padding:17px 36px;border-radius:999px;cursor:pointer;animation:pulse 2.2s ease-in-out infinite;box-shadow:0 8px 24px rgba(0,0,0,.12)">KLIK ME!</button>
+  </div>
+
+  <sc-if value="{{askOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:#ececea;z-index:20;animation:fadeIn .5s ease">
+      <button onClick="{{closeAsk}}" style="position:absolute;top:16px;right:18px;z-index:5;border:none;background:none;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#9a9a96;cursor:pointer">TUTUP &times;</button>
+
+      <sc-if value="{{showLyrics}}" hint-placeholder-val="{{true}}">
+        <div onScroll="{{onLyricScroll}}" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">
+          <div style="min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:12vh 30px 8vh;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(13vw,76px);line-height:1.05;text-align:center">Hi sayang,</div>
+            <div style="font-size:11px;letter-spacing:.3em;color:#b7b7b2;animation:bob 1.9s ease-in-out infinite">SCROLL PERLAHAN &darr;</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(6.4vw,34px);line-height:1.5;max-width:640px;text-align:center;text-wrap:pretty">I made this collection of our memories for you &mdash; something to hold onto, and I hope it makes you smile HEHE!</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(6.4vw,34px);line-height:1.5;max-width:660px;text-align:center;text-wrap:pretty">It&rsquo;s been almost nine months since we started this journey, and honestly, it&rsquo;s been the best nine months of my life.</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(6.2vw,32px);line-height:1.5;max-width:680px;text-align:center;text-wrap:pretty">Our vacations and staycations, our trips, and MY VERY FIRST CONCERT!! &mdash; every memory we share, will always in my remembrance.</div>
+          </div>
+
+          <div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(9vw,52px);line-height:1.15;max-width:600px;text-align:center">And i dont want us..</div>
+          </div>
+
+          <div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(7vw,40px);line-height:1.25;max-width:620px;text-align:center;text-wrap:pretty">Our 9 months story have to end like this</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(8.5vw,50px);line-height:1.2;max-width:640px;text-align:center;text-wrap:pretty">Cos I want to start our new journey.. just u and me</div>
+          </div>
+
+          <div style="min-height:84vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(6.2vw,32px);line-height:1.5;max-width:680px;text-align:center;text-wrap:pretty">Begin something bigger &mdash; a new chapter, just you and me, built on something real, and i start to think can we start this with commitment.</div>
+          </div>
+
+          <div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(8vw,46px);line-height:1.2;max-width:620px;text-align:center;text-wrap:pretty">I want to go the distance with you.</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(6.2vw,32px);line-height:1.5;max-width:680px;text-align:center;text-wrap:pretty">I want your smile, your kindness, your warmth, your comfort, your trust in me, your hugs and kisses</div>
+          </div>
+
+          <div style="min-height:92vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-weight:500;font-size:min(5.8vw,30px);line-height:1.55;max-width:700px;text-align:center;text-wrap:pretty">And I want to be the one who calms you down when it&rsquo;s all too much, who wipes your tears the moment they fall, who stays beside you through the darkest nights and the hardest seasons &mdash; like the one we&rsquo;re in right now. Whatever comes, I want to go through it with you.</div>
+          </div>
+
+          <div style="min-height:82vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px;box-sizing:border-box">
+            <div data-lyric style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:min(6.6vw,36px);line-height:1.4;max-width:640px;text-align:center;text-wrap:pretty">So here&rsquo;s what I&rsquo;ve been wanting to ask you...</div>
+          </div>
+
+          <div style="min-height:88vh;display:flex;align-items:center;justify-content:center;padding:9vh 30px 16vh;box-sizing:border-box">
+            <button data-lyric onClick="{{startSaying}}" style="opacity:0;transform:translateY(34px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.18em;padding:17px 40px;border-radius:999px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.12)">LET ME SAY IT &rarr;</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{sayingIt}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center;overflow:hidden">
+          <sc-if value="{{notYes}}" hint-placeholder-val="{{true}}">
+            <div style="font-size:12px;letter-spacing:.3em;color:#9a9a96;opacity:0;animation:fadeIn .9s ease .1s forwards">DEAR PHINE,</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;font-size:min(12vw,88px);line-height:1.08;max-width:840px">
+              <sc-for list="{{askWords}}" as="w" hint-placeholder-count="5"><span style="display:inline-block;opacity:0;transform:translateY(30px);animation:riseIn .85s cubic-bezier(.22,1,.36,1) forwards;animation-delay:{{w.delay}}s;margin-right:.24em">{{w.t}}</span></sc-for>
+            </div>
+            <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:10px;opacity:0;animation:fadeIn .9s ease 2.5s forwards">
+              <button onClick="{{sayYes}}" style="border:none;background:#c2452d;color:#fff;font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.12em;padding:16px 38px;border-radius:999px;cursor:pointer">YES!</button>
+              <button onClick="{{sayYes}}" style="border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.12em;padding:16px 38px;border-radius:999px;cursor:pointer">YES, of course &#9825;</button>
+            </div>
+            <div style="font-size:12px;letter-spacing:.24em;color:#9a9a96;margin-top:6px;opacity:0;animation:fadeIn .9s ease 3.1s forwards">FROM KOKO, TO PHINE</div>
+          </sc-if>
+          <sc-if value="{{saidYes}}" hint-placeholder-val="{{false}}">
+            <sc-for list="{{hearts}}" as="h" hint-placeholder-count="0">
+              <div style="position:absolute;bottom:0;left:{{h.x}}%;font-size:{{h.s}}px;color:#c2452d;opacity:0;animation:floatUp {{h.d}}s linear {{h.dl}}s infinite;pointer-events:none">&#9825;</div>
+            </sc-for>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:min(14vw,96px);font-weight:600;font-style:italic;animation:riseIn .8s ease;line-height:1.05">She said YES &#9829;</div>
+            <div style="font-size:13px;letter-spacing:.2em;color:#9a9a96">{{dateStr}} &middot; {{timeStr}}</div>
+            <div style="font-size:12px;letter-spacing:.24em;color:#9a9a96;margin-top:4px">FROM KOKO, TO PHINE</div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { zoom: 0, cx: (typeof window !== 'undefined' ? window.innerWidth / 2 : 640), cy: (typeof window !== 'undefined' ? window.innerHeight / 2 : 400), askOpen: false, sayingIt: false, saidYes: false, musicOn: true, now: new Date() };
+  pointers = new Map();
+  moved = 0;
+  RANGE = 9;                // scale ratio per zoom octave — the photo field is self-similar,
+  LOGR = Math.log(9);       // so every +1 in zoom returns to an identical frame (endless loop)
+  askWords = [
+    { t: 'will', delay: '0s' }, { t: 'you', delay: '.4s' }, { t: 'be', delay: '.8s' },
+    { t: 'my', delay: '1.2s' }, { t: 'girlfriend?', delay: '1.6s' }
+  ];
+  IMAGES = Array.from({ length: 169 }, (_, i) => String(i + 1).padStart(3, '0') + '.jpg'); // photos/001.jpg .. 169.jpg
+  componentDidMount() {
+    this.startClock();
+    this._gestureFn = () => this.ensureAudioAndPlay();
+    window.addEventListener('pointerdown', this._gestureFn);
+  }
+  componentWillUnmount() {
+    this.stopClock();
+    if (this._gestureFn) window.removeEventListener('pointerdown', this._gestureFn);
+    const a = this.audioEl(); if (a) { try { a.pause(); } catch (e) {} }
+  }
+  audioEl() { return (typeof document !== 'undefined') ? document.getElementById('bgm') : null; }
+  // Background song (<audio id="bgm" src="song.mp3" loop>). Browsers block
+  // autoplay, so the first real pointer gesture (componentDidMount listener)
+  // is what actually starts it — play() is a no-op/ignored until then.
+  ensureAudioAndPlay = () => {
+    if (!this.state.musicOn) return;
+    const a = this.audioEl();
+    if (!a) return;
+    a.loop = true;          // set here: the DC template parser drops the bare `loop` attribute
+    a.volume = 0.62;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});   // pre-gesture rejection — retried on next gesture
+  };
+  stopMusic() {
+    const a = this.audioEl();
+    if (a) { try { a.pause(); } catch (e) {} }
+  }
+  startClock() { this.stopClock(); this.timer = setInterval(() => this.setState({ now: new Date() }), 1000); }
+  stopClock() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  revealVisible = (container) => {
+    const scope = container || document;
+    const vh = window.innerHeight;
+    scope.querySelectorAll('[data-lyric]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.85 && r.bottom > vh * 0.12) {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      }
+    });
+  };
+  onLyricScroll = (e) => this.revealVisible(e.currentTarget);
+  rng(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  getItems() {
+    if (this._items) return this._items;
+    const imgs = this.IMAGES, r = this.rng(7), N = imgs.length, items = [];
+    for (let i = 0; i < N; i++) {
+      // L = depth phase in [0,1): each photo passes through the crisp near
+      // plane exactly once per zoom octave — so zooming reveals every memory,
+      // then loops back identically (self-similar field).
+      const L = r();
+      // Base position on a flat plane (centred). Sparse scatter with room to
+      // breathe, like the reference gallery — NOT a radial burst.
+      const bx = (r() * 2 - 1) * 1.55;
+      const by = (r() * 2 - 1) * 1.55;
+      // World size at zoom-multiplier 1 (small — the transform scales it up as
+      // it nears). Mixed shapes so it reads like a hung gallery, not a grid.
+      const roll = r();
+      let w, h;
+      if (roll > 0.86)      { w = 58 + r() * 20; h = w * (0.62 + r() * 0.14); } // wide landscape
+      else if (roll > 0.52) { w = 40 + r() * 16; h = w * (0.66 + r() * 0.16); } // medium
+      else if (roll > 0.24) { w = 30 + r() * 12; h = w * (1.22 + r() * 0.28); } // portrait
+      else                  { w = 26 + r() * 10; h = w * (0.86 + r() * 0.4);  } // small
+      items.push({ id: i, img: 'photos/' + imgs[i], L, bx, by, w: Math.round(w * 1.2), h: Math.round(h * 1.2) }); // photos 20% larger
+    }
+    this._items = items;
+    return items;
+  }
+  onDown = (e) => { this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); this.moved = 0; if (this._tween) cancelAnimationFrame(this._tween); };
+  onMove = (e) => {
+    if (!this.pointers.has(e.pointerId)) return;
+    const pts = this.pointers;
+    if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      const oldMx = (a.x + b.x) / 2, oldMy = (a.y + b.y) / 2;
+      const oldD = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const [a2, b2] = [...pts.values()];
+      const newMx = (a2.x + b2.x) / 2, newMy = (a2.y + b2.y) / 2;
+      const newD = Math.hypot(a2.x - b2.x, a2.y - b2.y) || 1;
+      // Pinch scale ratio → octaves of zoom; also follow the two-finger drag.
+      const dz = Math.log(newD / oldD) / this.LOGR;
+      this.zoomBy(newMx, newMy, dz, newMx - oldMx, newMy - oldMy);
+      this.moved = 99;
+    } else if (pts.size === 1) {
+      const p = pts.get(e.pointerId);
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      this.moved += Math.abs(dx) + Math.abs(dy);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      this.setState(s => ({ cx: s.cx + dx, cy: s.cy + dy }));
+    }
+  };
+  onUp = (e) => { this.pointers.delete(e.pointerId); };
+  onWheel = (e) => { e.preventDefault(); this.zoomBy(e.clientX, e.clientY, -e.deltaY * 0.0018, 0, 0); };
+  // Zoom the self-similar field by dz octaves about (px,py), plus an optional
+  // pan. Between item wraps the WHOLE visible field scales by G = RANGE^dz
+  // about (cx,cy), so keeping the point under the cursor fixed is the ordinary
+  // zoom-about-point update — the field never runs out (endless zoom).
+  zoomBy(px, py, dz, panx, pany) {
+    if (!dz && !panx && !pany) return;
+    this.setState(s => {
+      const G = Math.pow(this.RANGE, dz);
+      return {
+        zoom: s.zoom + dz,
+        cx: px - (px - s.cx) * G + (panx || 0),
+        cy: py - (py - s.cy) * G + (pany || 0),
+      };
+    });
+  }
+  onTap = (e) => {
+    if (this.moved > 8) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = r.left + r.width / 2, py = r.top + r.height / 2;
+    // Gentle glide-in toward the tapped photo (brings it forward).
+    const steps = 26, per = 0.7 / steps; let i = 0;
+    const step = () => { this.zoomBy(px, py, per, 0, 0); if (++i < steps) this._tween = requestAnimationFrame(step); };
+    this._tween = requestAnimationFrame(step);
+  };
+  renderVals() {
+    const s = this.state, p = (n) => String(n).padStart(2, '0');
+    const hr = this.rng(7), hearts = [];
+    for (let i = 0; i < 14; i++) hearts.push({ x: Math.round(hr() * 96), s: Math.round(16 + hr() * 30), d: (5 + hr() * 5).toFixed(1), dl: (hr() * 6).toFixed(1) });
+    const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+    // Spread widens on narrow/portrait phones (blend leans on the taller axis)
+    // so the gallery stays airy there, not cramped.
+    const UNIT = 0.40 * (0.45 * vw + 0.55 * vh);   // base-position spread — the gallery's openness
+    const RANGE = this.RANGE;
+    const frac = (v) => v - Math.floor(v);
+    const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const items = this.getItems().map(it => {
+      const u = frac(it.L + s.zoom);        // 0 = far/tiny (new), →1 = near/huge (leaving)
+      const mul = Math.pow(RANGE, u);
+      // Flat plane scaled about the zoom centre (a true dolly): near photos sit
+      // further out & larger, far ones small near centre — parallax depth.
+      const x = s.cx + it.bx * UNIT * mul;
+      const y = s.cy + it.by * UNIT * mul;
+      const rw = it.w * mul, rh = it.h * mul;
+      // Sparse envelope: crisp only through a mid band, transparent at the
+      // u=0 / u=1 wrap seam — photos dissolve in from depth and out as they pass,
+      // leaving lots of white between the few in focus (the reference look).
+      const env = smooth(0.03, 0.20, u) * (1 - smooth(0.70, 0.94, u));
+      // Depth tint: far photos ghost-faint, near photos full — front/back separation
+      // plus extra whitespace between the few in focus (the reference look).
+      const op = (env * (0.16 + 0.84 * smooth(0.08, 0.52, u))).toFixed(3);
+      const z = Math.round(u * 1000);
+      // transform-origin 0 0: translate the scaled top-left so the photo centres
+      // on (x,y). Its fixed box-shadow is scaled up by `mul` too → near photos
+      // cast a big soft shadow (float above the white), far ones stay flat.
+      const tf = `translate(${(x - rw / 2).toFixed(2)}px, ${(y - rh / 2).toFixed(2)}px) scale(${mul.toFixed(4)})`;
+      return { id: it.id, img: it.img, w: it.w, h: it.h, tf, op, z };
+    });
+    return {
+      items, hearts, askWords: this.askWords,
+      dateStr: '19 Juli 2026',
+      timeStr: `${p(s.now.getHours())}:${p(s.now.getMinutes())}:${p(s.now.getSeconds())}`,
+      askOpen: s.askOpen, showLyrics: !s.sayingIt, sayingIt: s.sayingIt, saidYes: s.saidYes, notYes: !s.saidYes,
+      openAsk: () => { this.stopClock(); this.setState({ askOpen: true, sayingIt: false, saidYes: false }); requestAnimationFrame(() => requestAnimationFrame(() => this.revealVisible())); },
+      closeAsk: () => { this.startClock(); this.setState({ askOpen: false, sayingIt: false, saidYes: false }); },
+      startSaying: () => this.setState({ sayingIt: true }),
+      onLyricScroll: this.onLyricScroll,
+      musicOff: !s.musicOn,
+      toggleMusic: () => {
+        const on = !s.musicOn;
+        this.setState({ musicOn: on });
+        if (on) this.ensureAudioAndPlay(); else this.stopMusic();
+      },
+      sayYes: () => this.setState({ saidYes: true }),
+      onDown: this.onDown, onMove: this.onMove, onUp: this.onUp, onWheel: this.onWheel, onTap: this.onTap
+    };
+  }
+}
+</script>
+</body>
+</html>
