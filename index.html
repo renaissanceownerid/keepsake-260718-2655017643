@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./react.production.min.js"></script>
+<script src="./react-dom.production.min.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -26,7 +28,7 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
   <audio id="bgm" src="song.mp3" loop preload="auto" playsinline></audio>
 
   <sc-if value="{{locked}}" hint-placeholder-val="{{true}}">
-    <div style="position:fixed;inset:0;z-index:100000;background:#ececea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;box-sizing:border-box;font-family:'IBM Plex Mono',monospace;color:#1a1a1a;animation:fadeIn .6s ease">
+    <div style="position:fixed;inset:0;z-index:100000;background:#ececea;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;padding:28px;box-sizing:border-box;overflow-y:auto;font-family:'IBM Plex Mono',monospace;color:#1a1a1a;animation:fadeIn .6s ease">
       <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(11vw,44px);line-height:1.1;text-align:center">Untuk Kamu &#9825;</div>
       <div style="font-size:11px;letter-spacing:.3em;color:#9a9a96">MASUKKAN KODE KITA</div>
       <div style="display:flex;gap:14px;animation:{{shakeAnim}}">
@@ -47,14 +49,14 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
     </div>
   </sc-if>
 
-  <button onClick="{{toggleMusic}}" title="musik" style="position:fixed;top:16px;left:16px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.1)">
+  <button onClick="{{toggleMusic}}" title="musik" style="position:fixed;top:16px;left:16px;z-index:1500;width:42px;height:42px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.1)">
     <span style="position:relative;line-height:1">&#9834;<sc-if value="{{musicOff}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:50%;top:50%;width:26px;height:1.5px;background:#c2452d;transform:translate(-50%,-50%) rotate(-45deg)"></span></sc-if></span>
   </button>
   <div style="position:absolute;inset:0;touch-action:none;overflow:hidden" onPointerDown="{{onDown}}" onPointerMove="{{onMove}}" onPointerUp="{{onUp}}" onPointerCancel="{{onUp}}" onWheel="{{onWheel}}">
     <div style="position:absolute;left:0;top:0">
       <sc-for list="{{items}}" as="it" hint-placeholder-count="12">
         <div data-id="{{it.id}}" onClick="{{onTap}}" style="position:absolute;left:0;top:0;width:{{it.w}}px;height:{{it.h}}px;transform:{{it.tf}};transform-origin:0 0;opacity:{{it.op}};z-index:{{it.z}};cursor:pointer">
-          <img src="{{it.img}}" alt="" loading="lazy" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#d8d7d1;box-shadow:0 3px 9px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16)">
+          <img src="{{it.img}}" alt="" loading="lazy" decoding="async" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#d8d7d1;box-shadow:0 3px 9px rgba(0,0,0,.22),0 1px 3px rgba(0,0,0,.16)">
         </div>
       </sc-for>
     </div>
@@ -62,11 +64,11 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
       <div style="font-family:'Cormorant Garamond',serif;font-size:31px;font-weight:600;letter-spacing:.04em;font-style:italic">Our Memories</div>
       <div style="font-size:14px;line-height:1.6">{{dateStr}} &middot; {{timeStr}}</div>
     </div>
-    <button onClick="{{openAsk}}" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.14em;padding:17px 36px;border-radius:999px;cursor:pointer;animation:pulse 2.2s ease-in-out infinite;box-shadow:0 8px 24px rgba(0,0,0,.12)">KLIK ME!</button>
+    <button onClick="{{openAsk}}" style="position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:1500;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.14em;padding:17px 36px;border-radius:999px;cursor:pointer;animation:pulse 2.2s ease-in-out infinite;box-shadow:0 8px 24px rgba(0,0,0,.12)">KLIK ME!</button>
   </div>
 
   <sc-if value="{{askOpen}}" hint-placeholder-val="{{false}}">
-    <div style="position:fixed;inset:0;background:#ececea;z-index:20;animation:fadeIn .5s ease">
+    <div style="position:fixed;inset:0;background:#ececea;z-index:2000;animation:fadeIn .5s ease">
       <button onClick="{{closeAsk}}" style="position:absolute;top:16px;right:18px;z-index:5;border:none;background:none;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;color:#9a9a96;cursor:pointer">TUTUP &times;</button>
 
       <sc-if value="{{showLyrics}}" hint-placeholder-val="{{true}}">
@@ -127,7 +129,7 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
       </sc-if>
 
       <sc-if value="{{sayingIt}}" hint-placeholder-val="{{false}}">
-        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:30px;text-align:center;overflow:hidden">
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:26px;padding:30px;text-align:center;overflow-y:auto;overflow-x:hidden">
           <sc-if value="{{notYes}}" hint-placeholder-val="{{true}}">
             <div style="font-size:12px;letter-spacing:.3em;color:#9a9a96;opacity:0;animation:fadeIn .9s ease .1s forwards">DEAR PHINE,</div>
             <div style="font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;font-size:min(12vw,88px);line-height:1.08;max-width:840px">
@@ -168,12 +170,25 @@ class Component extends DCLogic {
   IMAGES = Array.from({ length: 169 }, (_, i) => String(i + 1).padStart(3, '0') + '.jpg'); // photos/001.jpg .. 169.jpg
   componentDidMount() {
     this.startClock();
-    this._gestureFn = () => this.ensureAudioAndPlay();
+    // Only after unlock: otherwise the song starts on the first keypad tap,
+    // spoiling the reveal. onKey starts it at the moment the code is correct.
+    this._gestureFn = () => { if (this.state.unlocked) this.ensureAudioAndPlay(); };
     window.addEventListener('pointerdown', this._gestureFn);
+    // A pointerup that never reaches the field container (released outside the
+    // window, edge gestures) would leave a phantom entry in `pointers` — every
+    // later one-finger drag then takes the pinch branch against the frozen
+    // point and zooms wildly. Clean up at window level (capture) + on blur.
+    this._upFn = (e) => { this.pointers.delete(e.pointerId); };
+    this._blurFn = () => { this.pointers.clear(); };
+    window.addEventListener('pointerup', this._upFn, true);
+    window.addEventListener('pointercancel', this._upFn, true);
+    window.addEventListener('blur', this._blurFn);
   }
   componentWillUnmount() {
     this.stopClock();
     if (this._gestureFn) window.removeEventListener('pointerdown', this._gestureFn);
+    if (this._upFn) { window.removeEventListener('pointerup', this._upFn, true); window.removeEventListener('pointercancel', this._upFn, true); }
+    if (this._blurFn) window.removeEventListener('blur', this._blurFn);
     const a = this.audioEl(); if (a) { try { a.pause(); } catch (e) {} }
   }
   audioEl() { return (typeof document !== 'undefined') ? document.getElementById('bgm') : null; }
@@ -264,11 +279,30 @@ class Component extends DCLogic {
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       this.moved += Math.abs(dx) + Math.abs(dy);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      this.setState(s => ({ cx: s.cx + dx, cy: s.cy + dy }));
+      this.setState(s => this.clampCam({ zoom: s.zoom, cx: s.cx + dx, cy: s.cy + dy }));
     }
   };
   onUp = (e) => { this.pointers.delete(e.pointerId); };
   onWheel = (e) => { e.preventDefault(); this.zoomBy(e.clientX, e.clientY, -e.deltaY * 0.0018, 0, 0); };
+  // Same UNIT formula as renderVals — keep the two in sync.
+  unit() {
+    const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+    return 0.54 * (0.45 * vw + 0.55 * vh);
+  }
+  // Photos radiate from (cx,cy): new small photos always appear NEAR the camera
+  // centre. If pan / off-centre zoom drags cx,cy far from the viewport, every
+  // photo ends up off-screen and the page looks permanently blank (verified:
+  // 12 drags → 0 photos visible). Soft-clamp the camera within 2×UNIT of the
+  // viewport centre — generous roaming, but the field can never be lost.
+  // Zooming about the exact centre never moves cx,cy, so the seamless
+  // +1-octave loop is untouched.
+  clampCam(st) {
+    const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
+    const R = 2.0 * this.unit();
+    st.cx = Math.max(vw / 2 - R, Math.min(vw / 2 + R, st.cx));
+    st.cy = Math.max(vh / 2 - R, Math.min(vh / 2 + R, st.cy));
+    return st;
+  }
   // Zoom the self-similar field by dz octaves about (px,py), plus an optional
   // pan. Between item wraps the WHOLE visible field scales by G = RANGE^dz
   // about (cx,cy), so keeping the point under the cursor fixed is the ordinary
@@ -277,11 +311,11 @@ class Component extends DCLogic {
     if (!dz && !panx && !pany) return;
     this.setState(s => {
       const G = Math.pow(this.RANGE, dz);
-      return {
+      return this.clampCam({
         zoom: s.zoom + dz,
         cx: px - (px - s.cx) * G + (panx || 0),
         cy: py - (py - s.cy) * G + (pany || 0),
-      };
+      });
     });
   }
   onTap = (e) => {
@@ -313,6 +347,11 @@ class Component extends DCLogic {
     // Spread widens on narrow/portrait phones (blend leans on the taller axis)
     // so the gallery stays airy there, not cramped.
     const UNIT = 0.54 * (0.45 * vw + 0.55 * vh);   // base-position spread — wider = more space between photos
+    // Photos are a fixed pixel size, so they look tiny on big screens (iPad).
+    // Scale them up on larger screens ONLY — phones stay exactly as-is (good),
+    // iPad (min-dim ≥ ~1024) gets +40%. Positions/spacing are unchanged.
+    const minDim = Math.min(vw, vh);
+    const SZ = 1 + 0.40 * Math.max(0, Math.min(1, (minDim - 440) / 584));   // phone ×1.0 → iPad ×1.4
     const RANGE = this.RANGE;
     const frac = (v) => v - Math.floor(v);
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -323,7 +362,8 @@ class Component extends DCLogic {
       // further out & larger, far ones small near centre — parallax depth.
       const x = s.cx + it.bx * UNIT * mul;
       const y = s.cy + it.by * UNIT * mul;
-      const rw = it.w * mul, rh = it.h * mul;
+      const m = mul * SZ;                   // render scale = depth × screen-size boost
+      const rw = it.w * m, rh = it.h * m;
       // Sparse envelope: crisp only through a mid band, transparent at the
       // u=0 / u=1 wrap seam — photos dissolve in from depth and out as they pass,
       // leaving lots of white between the few in focus (the reference look).
@@ -335,7 +375,7 @@ class Component extends DCLogic {
       // transform-origin 0 0: translate the scaled top-left so the photo centres
       // on (x,y). Its fixed box-shadow is scaled up by `mul` too → near photos
       // cast a big soft shadow (float above the white), far ones stay flat.
-      const tf = `translate(${(x - rw / 2).toFixed(2)}px, ${(y - rh / 2).toFixed(2)}px) scale(${mul.toFixed(4)})`;
+      const tf = `translate(${(x - rw / 2).toFixed(2)}px, ${(y - rh / 2).toFixed(2)}px) scale(${m.toFixed(4)})`;
       return { id: it.id, img: it.img, w: it.w, h: it.h, tf, op, z };
     });
     return {
@@ -349,8 +389,11 @@ class Component extends DCLogic {
       dateStr: '19 Juli 2026',
       timeStr: `${p(s.now.getHours())}:${p(s.now.getMinutes())}:${p(s.now.getSeconds())}`,
       askOpen: s.askOpen, showLyrics: !s.sayingIt, sayingIt: s.sayingIt, saidYes: s.saidYes, notYes: !s.saidYes,
-      openAsk: () => { this.stopClock(); this.setState({ askOpen: true, sayingIt: false, saidYes: false }); requestAnimationFrame(() => requestAnimationFrame(() => this.revealVisible())); },
-      closeAsk: () => { this.startClock(); this.setState({ askOpen: false, sayingIt: false, saidYes: false }); },
+      // saidYes is never reset once true — an accidental TUTUP right after
+      // "She said YES" must not erase the celebration. Reopening jumps
+      // straight back to it (sayingIt follows saidYes).
+      openAsk: () => { this.stopClock(); this.setState(st => ({ askOpen: true, sayingIt: st.saidYes, saidYes: st.saidYes })); requestAnimationFrame(() => requestAnimationFrame(() => this.revealVisible())); },
+      closeAsk: () => { this.startClock(); this.setState(st => ({ askOpen: false, sayingIt: false, saidYes: st.saidYes })); },
       startSaying: () => this.setState({ sayingIt: true }),
       onLyricScroll: this.onLyricScroll,
       musicOff: !s.musicOn,
@@ -359,7 +402,7 @@ class Component extends DCLogic {
         this.setState({ musicOn: on });
         if (on) this.ensureAudioAndPlay(); else this.stopMusic();
       },
-      sayYes: () => this.setState({ saidYes: true }),
+      sayYes: () => this.setState({ saidYes: true, now: new Date() }),   // stamp the actual YES moment (clock is stopped inside the letter)
       onDown: this.onDown, onMove: this.onMove, onUp: this.onUp, onWheel: this.onWheel, onTap: this.onTap
     };
   }
