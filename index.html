@@ -19,10 +19,34 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
 @keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(7px);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
 </style>
 </helmet>
 <div style="position:fixed;inset:0;background:#ececea;font-family:'IBM Plex Mono',monospace;color:#1a1a1a">
   <audio id="bgm" src="song.mp3" loop preload="auto" playsinline></audio>
+
+  <sc-if value="{{locked}}" hint-placeholder-val="{{true}}">
+    <div style="position:fixed;inset:0;z-index:100000;background:#ececea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:28px;box-sizing:border-box;font-family:'IBM Plex Mono',monospace;color:#1a1a1a;animation:fadeIn .6s ease">
+      <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:600;font-size:min(11vw,44px);line-height:1.1;text-align:center">Untuk Kamu &#9825;</div>
+      <div style="font-size:11px;letter-spacing:.3em;color:#9a9a96">MASUKKAN KODE KITA</div>
+      <div style="display:flex;gap:14px;animation:{{shakeAnim}}">
+        <sc-for list="{{dots}}" as="dt" hint-placeholder-count="6">
+          <span style="width:13px;height:13px;border-radius:50%;border:1.5px solid #1a1a1a;background:{{dt.bg}};transition:background .12s"></span>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,72px);gap:14px;margin-top:6px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="9">
+          <button data-d="{{k}}" onClick="{{onKey}}" style="width:72px;height:72px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:24px;cursor:pointer">{{k}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:2px">
+        <button data-d="del" onClick="{{onKey}}" style="width:72px;height:44px;border:none;background:none;color:#9a9a96;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.14em;cursor:pointer">HAPUS</button>
+        <button data-d="0" onClick="{{onKey}}" style="width:72px;height:72px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-family:'IBM Plex Mono',monospace;font-size:24px;cursor:pointer">0</button>
+        <span style="width:72px"></span>
+      </div>
+    </div>
+  </sc-if>
+
   <button onClick="{{toggleMusic}}" title="musik" style="position:fixed;top:16px;left:16px;z-index:30;width:42px;height:42px;border-radius:50%;border:1px solid #1a1a1a;background:#fff;color:#1a1a1a;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.1)">
     <span style="position:relative;line-height:1">&#9834;<sc-if value="{{musicOff}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:50%;top:50%;width:26px;height:1.5px;background:#c2452d;transform:translate(-50%,-50%) rotate(-45deg)"></span></sc-if></span>
   </button>
@@ -131,7 +155,8 @@ a{color:#1a1a1a}a:hover{color:#c2452d}
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { zoom: 0, cx: (typeof window !== 'undefined' ? window.innerWidth / 2 : 640), cy: (typeof window !== 'undefined' ? window.innerHeight / 2 : 400), askOpen: false, sayingIt: false, saidYes: false, musicOn: true, now: new Date() };
+  state = { unlocked: false, code: '', wrong: false, zoom: 0, cx: (typeof window !== 'undefined' ? window.innerWidth / 2 : 640), cy: (typeof window !== 'undefined' ? window.innerHeight / 2 : 400), askOpen: false, sayingIt: false, saidYes: false, musicOn: true, now: new Date() };
+  PASSCODE = '051126';
   pointers = new Map();
   moved = 0;
   RANGE = 9;                // scale ratio per zoom octave — the photo field is self-similar,
@@ -186,15 +211,19 @@ class Component extends DCLogic {
   getItems() {
     if (this._items) return this._items;
     const imgs = this.IMAGES, r = this.rng(7), N = imgs.length, items = [];
+    // Jittered grid so photos spread EVENLY with room to breathe (no clumping /
+    // stacking, even zoomed in) — instead of a pure random scatter that clusters.
+    // 169 photos → 13×13 cells; each photo sits in its own cell + a little jitter.
+    const COLS = Math.ceil(Math.sqrt(N));      // 13
+    const SPREAD = 1.6;                         // half-width of the field in base units
     for (let i = 0; i < N; i++) {
-      // L = depth phase in [0,1): each photo passes through the crisp near
-      // plane exactly once per zoom octave — so zooming reveals every memory,
-      // then loops back identically (self-similar field).
+      const col = i % COLS, row = Math.floor(i / COLS);
+      const jx = (r() - 0.5) * 0.72, jy = (r() - 0.5) * 0.72;   // in-cell jitter (±0.36 cell)
+      const bx = (((col + 0.5 + jx) / COLS) * 2 - 1) * SPREAD;
+      const by = (((row + 0.5 + jy) / COLS) * 2 - 1) * SPREAD;
+      // L = depth phase in [0,1): each photo passes through the crisp near plane
+      // once per zoom octave — zooming reveals every memory, then loops back.
       const L = r();
-      // Base position on a flat plane (centred). Sparse scatter with room to
-      // breathe, like the reference gallery — NOT a radial burst.
-      const bx = (r() * 2 - 1) * 1.55;
-      const by = (r() * 2 - 1) * 1.55;
       // World size at zoom-multiplier 1 (small — the transform scales it up as
       // it nears). Mixed shapes so it reads like a hung gallery, not a grid.
       const roll = r();
@@ -204,6 +233,12 @@ class Component extends DCLogic {
       else if (roll > 0.24) { w = 30 + r() * 12; h = w * (1.22 + r() * 0.28); } // portrait
       else                  { w = 26 + r() * 10; h = w * (0.86 + r() * 0.4);  } // small
       items.push({ id: i, img: 'photos/' + imgs[i], L, bx, by, w: Math.round(w * 1.2), h: Math.round(h * 1.2) }); // photos 20% larger
+    }
+    // Shuffle which photo lands in which cell so filename order doesn't stripe.
+    const sr = this.rng(31);
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(sr() * (i + 1));
+      const t = items[i].img; items[i].img = items[j].img; items[j].img = t;
     }
     this._items = items;
     return items;
@@ -258,6 +293,18 @@ class Component extends DCLogic {
     const step = () => { this.zoomBy(px, py, per, 0, 0); if (++i < steps) this._tween = requestAnimationFrame(step); };
     this._tween = requestAnimationFrame(step);
   };
+  onKey = (e) => {
+    const d = e.currentTarget.getAttribute('data-d');
+    let code = this.state.code;
+    if (d === 'del') code = code.slice(0, -1);
+    else if (code.length < 6) code = code + d;
+    if (code.length === 6) {
+      if (code === this.PASSCODE) { this.setState({ code, unlocked: true }); this.ensureAudioAndPlay(); }
+      else { this.setState({ code: '', wrong: true }); setTimeout(() => this.setState({ wrong: false }), 500); }  // wrong → clear + shake
+    } else {
+      this.setState({ code, wrong: false });
+    }
+  };
   renderVals() {
     const s = this.state, p = (n) => String(n).padStart(2, '0');
     const hr = this.rng(7), hearts = [];
@@ -265,7 +312,7 @@ class Component extends DCLogic {
     const vw = window.innerWidth || 1280, vh = window.innerHeight || 800;
     // Spread widens on narrow/portrait phones (blend leans on the taller axis)
     // so the gallery stays airy there, not cramped.
-    const UNIT = 0.40 * (0.45 * vw + 0.55 * vh);   // base-position spread — the gallery's openness
+    const UNIT = 0.44 * (0.45 * vw + 0.55 * vh);   // base-position spread (jittered grid keeps it even → no clumping)
     const RANGE = this.RANGE;
     const frac = (v) => v - Math.floor(v);
     const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -282,7 +329,7 @@ class Component extends DCLogic {
       // leaving lots of white between the few in focus (the reference look).
       const env = smooth(0.03, 0.20, u) * (1 - smooth(0.70, 0.94, u));
       // Depth tint: far photos ghost-faint, near photos full — front/back separation
-      // plus extra whitespace between the few in focus (the reference look).
+      // plus whitespace between the few in focus (the reference look).
       const op = (env * (0.16 + 0.84 * smooth(0.08, 0.52, u))).toFixed(3);
       const z = Math.round(u * 1000);
       // transform-origin 0 0: translate the scaled top-left so the photo centres
@@ -293,6 +340,12 @@ class Component extends DCLogic {
     });
     return {
       items, hearts, askWords: this.askWords,
+      // Passcode gate
+      locked: !s.unlocked,
+      dots: Array.from({ length: 6 }, (_, i) => ({ bg: i < s.code.length ? '#1a1a1a' : 'transparent' })),
+      shakeAnim: s.wrong ? 'shake .45s' : 'none',
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+      onKey: this.onKey,
       dateStr: '19 Juli 2026',
       timeStr: `${p(s.now.getHours())}:${p(s.now.getMinutes())}:${p(s.now.getSeconds())}`,
       askOpen: s.askOpen, showLyrics: !s.sayingIt, sayingIt: s.sayingIt, saidYes: s.saidYes, notYes: !s.saidYes,
